@@ -4,6 +4,7 @@ import { ColorPicker } from './ColorPicker';
 import { RangeSlider } from './RangeSlider';
 import {
   Type,
+  Code2,
   Image as ImageIcon,
   Layers,
   Sparkles,
@@ -681,6 +682,13 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                   <span>عکس / تصویر</span>
                 </button>
                 <button
+                  onClick={() => onAddElement('code')}
+                  className="p-2.5 bg-slate-800 hover:bg-slate-750 border border-slate-700 rounded-lg flex items-center gap-2 text-xs text-slate-200 transition-colors"
+                >
+                  <Code2 size={16} className="text-cyan-400" />
+                  <span>کد (HTML/CSS)</span>
+                </button>
+                <button
                   onClick={() => (onOpenIconPicker ? onOpenIconPicker('new') : onAddElement('icon'))}
                   className="col-span-2 p-2.5 bg-pink-950/40 hover:bg-pink-950/60 border border-pink-700/60 hover:border-pink-500 rounded-lg flex items-center justify-center gap-2 text-xs text-pink-200 transition-colors shadow-sm"
                 >
@@ -1184,13 +1192,77 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
                   </div>
                 )}
 
+                {/* Custom HTML & CSS Code Editor - ONLY FOR CODE ELEMENTS */}
+                {selectedElement.type === 'code' && (
+                  <div className="space-y-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                    <div>
+                      <label className="block text-xs font-semibold text-cyan-300 mb-1">
+                        کد HTML
+                      </label>
+                      <textarea
+                        dir="ltr"
+                        rows={5}
+                        value={selectedElement.content}
+                        onChange={(e) =>
+                          onUpdateElement(selectedElement.id, { content: e.target.value })
+                        }
+                        placeholder='<div class="box">سلام</div>'
+                        className="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 rounded-lg px-2.5 py-2 text-[11px] font-mono text-slate-100 outline-none resize-y leading-relaxed"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-pink-300 mb-1">
+                        کد CSS
+                      </label>
+                      <textarea
+                        dir="ltr"
+                        rows={6}
+                        value={selectedElement.subcontent || ''}
+                        onChange={(e) =>
+                          onUpdateElement(selectedElement.id, { subcontent: e.target.value })
+                        }
+                        placeholder=".box { color: #fff; }"
+                        className="w-full bg-slate-950 border border-slate-700 focus:border-pink-500 rounded-lg px-2.5 py-2 text-[11px] font-mono text-slate-100 outline-none resize-y leading-relaxed"
+                      />
+                    </div>
+
+                    <RangeSlider
+                      label="عرض باکس (درصد)"
+                      value={selectedElement.width || 55}
+                      min={15}
+                      max={95}
+                      step={1}
+                      unit="٪"
+                      color="indigo"
+                      onChange={(val) =>
+                        onUpdateElement(selectedElement.id, { width: Math.round(val) })
+                      }
+                    />
+
+                    <RangeSlider
+                      label="ارتفاع باکس"
+                      value={selectedElement.height || 240}
+                      min={60}
+                      max={900}
+                      step={10}
+                      unit="px"
+                      color="pink"
+                      onChange={(val) =>
+                        onUpdateElement(selectedElement.id, { height: Math.round(val) })
+                      }
+                    />
+                  </div>
+                )}
+
                 {/* Typography, Colors & Text Alignment - ONLY FOR TEXT/CARD ELEMENTS */}
                 {selectedElement.type !== 'image' &&
                   selectedElement.type !== 'icon' &&
                   selectedElement.type !== 'arrow' &&
                   selectedElement.type !== 'divider' &&
                   selectedElement.type !== 'shape' &&
-                  selectedElement.type !== 'badge' && (
+                  selectedElement.type !== 'badge' &&
+                  selectedElement.type !== 'code' && (
                   <>
                     {/* Typography & Colors */}
                     <div className="space-y-3">

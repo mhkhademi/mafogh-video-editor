@@ -517,6 +517,13 @@ export function renderSlideToCanvas(
       ctx.moveTo(-divW / 2, 0);
       ctx.lineTo(divW / 2, 0);
       ctx.stroke();
+    } else if (element.type === 'code') {
+      const boxW = ((element.width ?? 55) / 100) * width;
+      const boxH = element.height || 240;
+      const codeImg = imageCache?.get(`code-${element.id}`);
+      if (codeImg && codeImg.complete && codeImg.naturalWidth > 0) {
+        ctx.drawImage(codeImg, -boxW / 2, -boxH / 2, boxW, boxH);
+      }
     }
 
     ctx.restore();

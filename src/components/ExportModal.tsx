@@ -4,6 +4,7 @@ import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
 import { Project } from '../types';
 import { renderSlideToCanvas } from '../utils/canvasRenderer';
 import { getIconSvgDataUri } from '../utils/iconRegistry';
+import { getCodeElementSvgDataUri } from '../utils/codeRenderer';
 import { getProjectLogicalDimensions } from '../utils/dimensions';
 
 interface ExportModalProps {
@@ -17,6 +18,8 @@ interface ExportModalProps {
 async function preloadProjectAssets(project: Project): Promise<Map<string, HTMLImageElement>> {
   const imageMap = new Map<string, HTMLImageElement>();
   const urls = new Set<string>();
+  const logicalDims = getProjectLogicalDimensions(project);
+  const inlinePromises: Promise<void>[] = [];
 
   project.slides.forEach((slide) => {
     if (slide.background.type === 'image' && slide.background.imageUrl) {
@@ -34,6 +37,21 @@ async function preloadProjectAssets(project: Project): Promise<Map<string, HTMLI
         const iconImg = new Image();
         iconImg.src = dataUri;
         imageMap.set(key, iconImg);
+      } else if (el.type === 'code') {
+        const boxW = Math.round(((el.width ?? 55) / 100) * logicalDims.width);
+        const boxH = Math.round(el.height || 240);
+        const dataUri = getCodeElementSvgDataUri(el.content || '', el.subcontent || '', boxW, boxH);
+        const codeImg = new Image();
+        inlinePromises.push(
+          new Promise<void>((resolve) => {
+            codeImg.onload = () => {
+              imageMap.set(`code-${el.id}`, codeImg);
+              resolve();
+            };
+            codeImg.onerror = () => resolve();
+            codeImg.src = dataUri;
+          })
+        );
       }
     });
   });
@@ -64,7 +82,7 @@ async function preloadProjectAssets(project: Project): Promise<Map<string, HTMLI
       })
   );
 
-  await Promise.all(promises);
+  await Promise.all([...promises, ...inlinePromises]);
   if (document.fonts?.ready) {
     try {
       await document.fonts.ready;

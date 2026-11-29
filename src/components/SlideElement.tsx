@@ -1,8 +1,56 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Lock } from 'lucide-react';
 import { SlideElement as ISlideElement } from '../types';
 import { calculateMotion } from '../utils/motionUtils';
 import { getLucideIcon } from '../utils/iconRegistry';
+
+/**
+ * Renders user-supplied HTML and CSS inside an isolated Shadow DOM root so styles
+ * cannot leak into the editor UI and pointer events pass through for dragging.
+ */
+const CodeElementView: React.FC<{ html: string; css: string; height?: number }> = ({
+  html,
+  css,
+  height = 240,
+}) => {
+  const hostRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const shadow = host.shadowRoot || host.attachShadow({ mode: 'open' });
+    shadow.innerHTML = `
+      <style>
+        :host {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          height: 100%;
+          font-family: 'YekanBakhFaNum', 'Vazirmatn', sans-serif;
+          direction: rtl;
+          pointer-events: none;
+        }
+        *, *::before, *::after {
+          box-sizing: border-box;
+          font-family: inherit;
+        }
+        ${(css || '').replace(/<\/style>/gi, '')}
+      </style>
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
+        ${html || ''}
+      </div>
+    `;
+  }, [html, css]);
+
+  return (
+    <div
+      ref={hostRef}
+      style={{ width: '100%', height: `${height}px` }}
+      className="overflow-hidden pointer-events-none select-none"
+    />
+  );
+};
 
 interface SlideElementProps {
   element: ISlideElement;
@@ -40,6 +88,8 @@ export const SlideElement: React.FC<SlideElementProps> = ({
     ? (element.width ?? 35)
     : element.type === 'card'
     ? (element.width ?? 76)
+    : element.type === 'code'
+    ? (element.width ?? 55)
     : element.width;
 
   const isTyping =
@@ -384,6 +434,15 @@ export const SlideElement: React.FC<SlideElementProps> = ({
           </div>
         );
       }
+
+      case 'code':
+        return (
+          <CodeElementView
+            html={element.content || ''}
+            css={element.subcontent || ''}
+            height={element.height || 240}
+          />
+        );
 
       default:
         return <div>{textToShow}</div>;

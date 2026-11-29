@@ -407,6 +407,19 @@ export function useProjectStore() {
           animation: { type: 'fade-in', duration: 0.5, delay: 0.2 },
         };
         break;
+      case 'code':
+        newEl = {
+          id: baseId,
+          type: 'code',
+          content: '<div class="box">\n  <h3>عنوان المان کد</h3>\n  <p>کد HTML و CSS دلخواه خود را اینجا وارد کنید</p>\n</div>',
+          subcontent: '.box {\n  background: linear-gradient(135deg, #6b0b45, #be185d);\n  color: #ffffff;\n  padding: 28px 36px;\n  border-radius: 20px;\n  text-align: center;\n  box-shadow: 0 16px 36px rgba(107, 11, 69, 0.25);\n}\n.box h3 {\n  margin: 0 0 8px 0;\n  font-size: 32px;\n  font-weight: 800;\n}\n.box p {\n  margin: 0;\n  font-size: 20px;\n  opacity: 0.9;\n}',
+          x: 50,
+          y: 50,
+          width: 55,
+          height: 240,
+          animation: { type: 'fade-in', duration: 0.6, delay: 0.2 },
+        };
+        break;
       default:
         newEl = {
           id: baseId,
