@@ -12,8 +12,14 @@ export function getCodeElementSvgDataUri(
   const safeH = Math.max(40, Math.round(heightPx));
 
   let xhtmlBody = html || '';
+  let inlineStylesFromHtml = '';
   try {
     const doc = new DOMParser().parseFromString(html || '', 'text/html');
+    // DOMParser hoists <style> tags into doc.head; extract all of them so CSS in HTML is preserved
+    const styleNodes = Array.from(doc.querySelectorAll('style'));
+    inlineStylesFromHtml = styleNodes.map((s) => s.textContent || '').join('\n');
+    styleNodes.forEach((s) => s.remove());
+
     const serialized = new XMLSerializer().serializeToString(doc.body);
     // Strip outer <body ...>...</body> wrapper produced by XMLSerializer
     xhtmlBody = serialized.replace(/^<body[^>]*>/i, '').replace(/<\/body>$/i, '');
@@ -21,7 +27,7 @@ export function getCodeElementSvgDataUri(
     xhtmlBody = html || '';
   }
 
-  const escapedCss = (css || '').replace(/<\/style>/gi, '');
+  const escapedCss = `${inlineStylesFromHtml}\n${css || ''}`.replace(/<\/style>/gi, '');
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${safeW}" height="${safeH}">
   <foreignObject width="100%" height="100%">

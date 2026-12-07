@@ -217,10 +217,16 @@ export function useProjectStore() {
     const slideToCopy = project.slides.find((s) => s.id === id);
     if (!slideToCopy) return;
 
+    const now = Date.now();
+    const clonedSlide: Slide = JSON.parse(JSON.stringify(slideToCopy));
     const copy: Slide = {
-      ...JSON.parse(JSON.stringify(slideToCopy)),
-      id: `slide-${Date.now()}`,
+      ...clonedSlide,
+      id: `slide-${now}`,
       title: `${slideToCopy.title} (کپی)`,
+      elements: clonedSlide.elements.map((el, idx) => ({
+        ...el,
+        id: `el-${now}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+      })),
     };
 
     const index = project.slides.findIndex((s) => s.id === id);

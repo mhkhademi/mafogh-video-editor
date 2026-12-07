@@ -45,7 +45,7 @@ async function preloadProjectAssets(project: Project): Promise<Map<string, HTMLI
         inlinePromises.push(
           new Promise<void>((resolve) => {
             codeImg.onload = () => {
-              imageMap.set(`code-${el.id}`, codeImg);
+              imageMap.set(`code-${slide.id}-${el.id}`, codeImg);
               resolve();
             };
             codeImg.onerror = () => resolve();

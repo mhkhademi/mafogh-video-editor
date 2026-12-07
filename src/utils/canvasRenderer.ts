@@ -11,6 +11,7 @@ function wrapTextLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: nu
   const lines: string[] = [];
 
   for (const para of paragraphs) {
+    if (para.trim() === '') continue;
     const words = para.split(' ');
     let currentLine = '';
 
@@ -520,7 +521,9 @@ export function renderSlideToCanvas(
     } else if (element.type === 'code') {
       const boxW = ((element.width ?? 55) / 100) * width;
       const boxH = element.height || 240;
-      const codeImg = imageCache?.get(`code-${element.id}`);
+      const codeImg =
+        imageCache?.get(`code-${slide.id}-${element.id}`) ||
+        imageCache?.get(`code-${element.id}`);
       if (codeImg && codeImg.complete && codeImg.naturalWidth > 0) {
         ctx.drawImage(codeImg, -boxW / 2, -boxH / 2, boxW, boxH);
       }
